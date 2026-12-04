@@ -1,0 +1,320 @@
+\documentclass[a4paper,11pt,twoside,final]{book}
+
+\usepackage[british]{babel}       % British English
+\usepackage[T1]{fontenc}          % Required for hyphenation and \DJ
+\usepackage{hyphenat}             % \hyp{} is a breakable dash
+\usepackage[dvipsnames]{xcolor}
+\usepackage{wrapfig}              % Wrapping text around figures
+\usepackage{graphicx}             % Inclusion
+\usepackage{amsmath,amssymb,amsthm,stmaryrd}
+\theoremstyle{plain}
+
+\frenchspacing  % Follow French conventions after a period
+\hfuzz 2pt      % Do not report overhang less than 2pt
+
+%\input{macros}
+
+\newcommand\floor[1]{\lfloor{#1}\rfloor}
+\newcommand\ceiling[1]{\lceil{#1}\rceil}
+
+\title{Best case analysis of top-down merge sort}
+\author{Christian Rinderknecht}
+
+\begin{document}
+
+\maketitle
+
+The minimum number of comparisons of top\hyp{}down merge sort satisfies
+\begin{equation*}
+B_{0} = B_{1} = 0,
+\;
+B_{n} = B_{\floor{n/2}} + B_{\ceiling{n/2}} + \floor{n/2}.
+\end{equation*}
+% Wrapping figure better declared before a paragraph
+%
+{\setlength{\intextsep}{0pt} % No space before and after a figure
+\begin{wrapfigure}[24]{r}[0pt]{0pt}
+% 24 vertical lines (3 for each display)
+% mandatory right placement (better because of a list)
+% 0pt of margin overhang
+\centering
+\includegraphics[bb=71 435 149 721]{bits}
+\caption{}
+\label{fig:bits}
+\end{wrapfigure}
+In particular \(B_{2p} = 2 \cdot B_{p} + p\) and \(B_{2p+1} = B_{p} + B_{p+1} +
+p\).
+
+Let us introduce the difference of two successive terms, \(\Delta_n :=
+B_{n+1} - B_{n}\), so \(\Delta_0 = 0\), and
+find some constraints on it. Because of the floor and ceiling
+functions of~\(n/2\), we consider two complementary cases.
+\begin{itemize}
+
+ \item \(\Delta_{2p} = B_{2p+1} - B_{2p} =
+  B_{p+1} - B_{p} = \Delta_{p}\).
+
+  \item \(\Delta_{2p+1} = B_{p+1} - B_{p} + 1 =
+  \Delta_{p} + 1\).
+
+\end{itemize}
+Function~\(\Delta_n\) is none other than the sum of the bits of~\(n\), or,
+equivalently, the number of \(1\)-bits. It has many names, like \emph{population
+count}, \emph{sideways sum}, \emph{bit sum} or \emph{Hamming weight}. It is best
+known under the name~\(\nu_n\) and defined recursively as follows:
+\begin{equation}
+\nu_{0} := 0,\quad \nu_{2n} := \nu_{n},\quad
+\nu_{2n+1} := \nu_{n} + 1.\label{def:nu}
+\end{equation}
+This definition becomes obvious when we consider the binary representations
+of~\(2n\) and~\(2n+1\). Notice that \(\nu\)~is a deceptively simple function: it
+is erratic, since \(\nu_{1} = \nu_{2^p} = 1\) but \(\nu_{2^p-1}=p\). Resuming
+our argument: \(B_{n+1} = B_{n} + \nu_n\), and summing on both sides yields
+\begin{equation}
+B_{n} = \sum_{k=0}^{n-1}{\nu_k}.\label{eq:OB_tms}
+\end{equation}}
+
+\noindent Trollope (1968) first found a closed form for
+\(\sum_{k=0}^{n-1}\nu_k\), whose demonstration was later simplified by
+Delange (1975), who extended the analysis with Fourier
+series. Stolarsky (1977) provided many references on the
+subject. Since \(B_{2m} = 2B_m + m\) and \(B_1 = 0\), an immediate induction
+on~\(p\) yields:
+\begin{equation}
+B_{2^p} = \frac{1}{2}p\,2^p.
+\label{eq:best_power}
+\end{equation}
+This should prompt us to look, like McIlroy (1974), for an additional
+linear term in the general case, that is, constants~\(a\) and~\(b\)
+such that, for all \(n \geqslant 1\),
+\begin{equation}
+\frac{1}{2}n\lg n + an + b \leqslant B_{n}.
+\label{ineq:McIlroy}
+\end{equation}
+We first seek the greatest~\(a\) for which some~\(b\) works, then the
+greatest~\(b\) for that~\(a\). The most obvious way to proceed is to follow the
+definition of \(B_{n}\) when \(n=2p\) and \(n=2p+1\), but a bound on
+\(B_{2p+1}\) would rely on bounds on \(B_{p}\) and \(B_{p+1}\), compounding
+imprecision. Instead, if we could have at least one exact value from which to
+inductively build the bound, we would gain accuracy. Therefore, we may expect a
+better bound if we can find a decomposition of \(B_{2^p+i}\), where \(0
+\leqslant i \leqslant 2^p\), in terms of \(B_{2^p}\) (exact) and \(B_{i}\). This
+is easy if we count the 1-bits in \textsc{Figure}~\ref{fig:Btms_table},
+\begin{figure}
+\centering
+\includegraphics[bb=71 595 210 721]{Btms_table}
+\caption{$\protect B_{2^p+i} = \protect B_{2^p}
+  + \protect B_{i} + i$}
+\label{fig:Btms_table}
+\end{figure}
+which is the same as the table in \textsc{Figure}~\ref{fig:bits}, where
+\(n=2^p+i\). (Keep in mind that \(B_{n}\) is the sum of
+the bits up to \(n-1\), as seen in equation~\eqref{eq:OB_tms}.) We
+find:
+\begin{equation}
+B_{2^p+i} = B_{2^p} + B_{i} + i.
+\label{eq:OBtms_2m_i}
+\end{equation}
+(The term~\(i\) is the sum of the leftmost bits.) Let \(f(n) := B_{n} -
+\tfrac{1}{2}n\lg n\), so that \(f(1) = 0\) and \(f(2^p) = 0\)
+by~\eqref{eq:best_power}. Let \(m := 2^p\) and \(1 \leqslant i \leqslant
+m\). Using~\eqref{eq:OBtms_2m_i}, \(B_{m} = \tfrac{1}{2}m\lg m\) and \(B_{i} =
+f(i) + \tfrac{1}{2}i\lg i\), we find
+\begin{align*}
+f(m+i) &= B_{m} + B_{i} + i - \tfrac{1}{2}(m+i)\lg(m+i)\\
+&= f(i) + \tfrac{1}{2}m\lg m + \tfrac{1}{2}i\lg i + i
+   - \tfrac{1}{2}(m+i)\lg(m+i).
+\end{align*}
+Let us factor out~\(m\) by setting \(x := i/m \in\, ]0,1]\). Since
+\(\lg i = \lg x + \lg m\) and \(\lg(m+i) = \lg(1+x) + \lg m\), the terms
+in \(\lg m\) cancel out, leaving
+\begin{equation}
+f(m+i) = f(i) + m\,\Phi(i/m),
+\label{eq:f_rec}
+\end{equation}
+where
+\(\Phi(x) := \tfrac{1}{2}x\lg x - \tfrac{1}{2}(1+x)\lg(1+x) + x\).
+The function~\(\Phi\) extends continuously to~\(0\) since
+\(\lim_{x \to 0} x\lg x = 0\), with \(\Phi(0) = \Phi(1) = 0\), and is
+differentiable on~\(]0,1]\):
+\begin{equation}
+\frac{d\Phi}{dx} = \frac{1}{2}\lg\frac{4x}{x+1}.
+\label{eq:der_Phi}
+\end{equation}
+The only root of \(d\Phi/dx\) is~\(1/3\), the derivative being negative before
+and positive after. Hence \(\Phi\)~is minimal there:
+\begin{equation}
+a_{\max} := \min_{0 \leqslant x \leqslant 1}\Phi(x)
+= \Phi(1/3) = -\frac{1}{2}\lg\frac{4}{3}
+\approx -0.2075.
+\label{eq:amax}
+\end{equation}
+Moreover, \(d\Phi/dx\)~is increasing, so \(\Phi\)~is convex, and since
+\(\Phi(0) = \Phi(1) = 0\), we have \(\Phi \leqslant 0\) on~\([0,1]\).
+
+\paragraph{Lower bound.}
+Equation~\eqref{eq:f_rec} says that \(f(m+i)\) exceeds \(f(i)\) by
+\(m\,\Phi(i/m)\), and \(\Phi\) is bounded below by \(a_{\max}\), so
+\(f(m+i) \geqslant f(i) + a_{\max}m\). The right-hand side still has an
+additive term proportional to~\(m\). We absorb it by subtracting the
+linear function \(a_{\max}n\): let
+\begin{equation*}
+g(n) := f(n) - a_{\max}n = B_{n} - \tfrac{1}{2}n\lg n - a_{\max}n.
+\end{equation*}
+Then, since \(a_{\max}(m+i) = a_{\max}m + a_{\max}i\), equation~\eqref{eq:f_rec}
+becomes
+\begin{equation}
+g(m+i) = g(i) + m\,\bigl(\Phi(i/m) - a_{\max}\bigr) \geqslant g(i),
+\qquad 1 \leqslant i \leqslant m,
+\label{ineq:g_mono}
+\end{equation}
+because \(a_{\max}\) is the minimum of~\(\Phi\). In words: \(g\)~never
+decreases when we prepend a leading bit. Note that \(g(1) = f(1) - a_{\max}
+= -a_{\max}\).
+
+We claim that \(g(n) \geqslant -a_{\max}\) for all \(n \geqslant 1\), by strong
+induction on~\(n\). The base case \(n=1\) is the equality \(g(1) =
+-a_{\max}\). Let \(n \geqslant 2\) and let \(m\) be the greatest power of~\(2\)
+less than~\(n\), so that \(m < n \leqslant 2m\). Then \(i := n - m\) satisfies
+\(1 \leqslant i \leqslant m\), hence \(i < n\), and by~\eqref{ineq:g_mono} and
+the induction hypothesis, \(g(n) = g(m+i) \geqslant g(i) \geqslant -a_{\max}\).
+(Unfolding the induction, \(i-1\) is \(n-1\) with its leading bit removed, so we
+strip one bit of \(n-1\) at each step until we reach \(g(1)\).)
+
+Expanding \(g(n) \geqslant -a_{\max}\) gives
+\(B_{n} \geqslant \tfrac{1}{2}n\lg n + a_{\max}n - a_{\max}\), that is,
+\begin{equation}
+\frac{1}{2}n\lg n - \left(\frac{1}{2}\lg\frac{4}{3}\right) n
++ \frac{1}{2}\lg\frac{4}{3} \leqslant B_{n},
+\qquad n \geqslant 1,
+\label{ineq:lower_Btms}
+\end{equation}
+where \(\tfrac{1}{2}\lg\tfrac{4}{3} \approx 0.2075\). In the notation
+of~\eqref{ineq:McIlroy}, \(a = -\tfrac{1}{2}\lg\tfrac{4}{3}\) and
+\(b = \tfrac{1}{2}\lg\tfrac{4}{3}\).
+
+\paragraph{Upper bound.}
+The argument is the same, using the upper bound \(\Phi \leqslant 0\) in place of
+\(a_{\max}\). Since \(\Phi \leqslant 0\), \eqref{eq:f_rec} gives \(f(m+i)
+\leqslant f(i)\). The same induction ends at \(f(1) = 0\), hence
+\begin{equation}
+B_{n} \leqslant \frac{1}{2}n\lg n,
+\label{ineq:upper_Btms}
+\end{equation}
+with equality when \(n\) is a power of~\(2\).
+
+\paragraph{Tightness.}
+
+Both constants in~\eqref{ineq:lower_Btms} are optimal in the sense
+announced after~\eqref{ineq:McIlroy}.
+
+\emph{The constant~\(b\).} For \(a = a_{\max}\), the
+inequality~\eqref{ineq:McIlroy} requires \(b \leqslant g(n)\) for all
+\(n \geqslant 1\). Since \(g(n) \geqslant g(1) = -a_{\max}\), the
+greatest admissible~\(b\) is exactly
+\(b_{\max} = -a_{\max} = \tfrac{1}{2}\lg\tfrac{4}{3}\): the
+bound~\eqref{ineq:lower_Btms} is an equality at \(n = 1\).
+
+\emph{The constant~\(a\).} Equality holds in~\eqref{ineq:g_mono} when
+\(\Phi(i/m) = a_{\max}\), that is, when \(i/m = 1/3\). To find the \(n\) for
+which the bound is nearly attained, we want this to hold at every step of the
+induction. Let us write \(i = m' + i'\), with \(m'\) the greatest power of~\(2\)
+less than~\(i\). Requiring \(i/m \approx \tfrac{1}{3}\) and \(i'/m' \approx
+1/3\) gives \(i \approx \tfrac{4}{3}m'\), hence \(m' \approx m/4\): the exponent
+decreases by~\(2\) at each step. So we search for integers~\(J_k\) such that
+\begin{equation*}
+J_0 = 0,\quad J_1 = 1,\quad J_k = 2^{k-2} + J_{k-2}
+\ \text{ for \(k \geqslant 2\)},
+\end{equation*}
+the unfolding stopping at \(J_0\) or \(J_1\) according to the parity
+of~\(k\). (In particular \(J_2 = 1\) and \(J_3 = 3\).) This yields \(J_k =
+2^{k-2} + 2^{k-4} + \dots + 2^0 + J_0 = (2^k-1)/3\) for even~\(k\), and \(J_k =
+2^{k-2} + 2^{k-4} + \dots + 2^1 + J_1 = (2^k+1)/3\) for odd~\(k\). In both cases
+\begin{equation*}
+J_k = \frac{2^k - (-1)^k}{3},
+\end{equation*}
+the integer nearest to \(2^k/3\), whose binary expansions are \((10\dots101)_2\)
+and \((10\dots1011)_2\). These are the \emph{Jacobsthal
+numbers}\index{Jacobsthal number} that satisfy
+\begin{equation*}
+  J_0 = 0; \; J_1 = 1; \; J_{k+2} = J_{k+1} + 2J_{k},\; \text{for \(k \geqslant
+    0\).}
+\end{equation*}
+It remains to show that along this
+sequence the bound is asymptotically attained. We need two ingredients.
+
+\emph{(i) A quadratic estimate of~\(\Phi\) near~\(1/3\).}  Let us use Taylor's
+formula with Lagrange remainder: if \(h\) is twice differentiable on an interval
+containing~\(c\) and~\(x\), there exists \(\xi\) between \(c\) and \(x\) such
+that
+\begin{equation*}
+  h(x) = h(c) + h'(c)(x-c) + \tfrac{1}{2}h''(\xi)(x-c)^2.
+\end{equation*}
+(The last term is the \emph{Lagrange form of the remainder}: it is the exact
+error of approximating \(h\) by its tangent line at~\(c\), for some unknown
+\(\xi\) between \(c\) and~\(x\). We only need that \(\xi\) lies in the interval,
+to bound \(h''(\xi)\).) Let us set now \(h = \Phi\) and \(c = 1/3\). Then
+\(\Phi(c) = a_{\max}\) and \(\Phi'(c) = 0\), therefore
+\begin{equation*}
+  \Phi(x) - a_{\max} = \tfrac{1}{2}\Phi''(\xi)\,(x - \tfrac{1}{3})^2.
+\end{equation*}
+From~\eqref{eq:der_Phi}, \(\Phi''(x) = 1/(2\ln 2\cdot x(x+1))\), which is
+positive and decreasing, hence at most
+\(\Phi''(\tfrac{1}{4}) < 2.31 \leqslant 3\) on \([\tfrac{1}{4},
+\tfrac{5}{12}]\). Therefore
+\begin{equation}
+0 \leqslant \Phi(x) - a_{\max} \leqslant \tfrac{3}{2}(x-\tfrac{1}{3})^2
+\qquad \text{for all \(x \in [\tfrac{1}{4}, \tfrac{5}{12}]\).}
+\label{ineq:Phi_quad}
+\end{equation}
+
+\emph{(ii) A recursive bound along the Jacobsthal numbers.}  By construction,
+\(J_k = 2^{k-2} + J_{k-2}\), and \(1 \leqslant J_{k-2} \leqslant 2^{k-2}\) for
+\(k \geqslant 3\). The identity for~\(g\) applies with \(m = 2^{k-2}\) and \(i =
+J_{k-2}\):
+\begin{equation*}
+g(J_k) = g(J_{k-2}) + m\,(\Phi(x_k) - a_{\max}),
+\qquad
+x_k := \frac{1}{m}J_{k-2} = \frac{1}{3} - \frac{(-1)^k}{3m}.
+\end{equation*}
+Thus \(|x_k - 1/3| = 1/(3m)\), and \(x_k \in [\tfrac{1}{4}, \tfrac{5}{12}]\) for
+\(k \geqslant 4\). By the inequality~\eqref{ineq:Phi_quad}, we have \(\Phi(x_k)
+- a_{\max} \leqslant \tfrac{3}{2}\cdot\tfrac{1}{9m^2} = \tfrac{1}{6m^2}\), hence
+\begin{equation*}
+g(J_k) \leqslant g(J_{k-2}) + \frac{1}{6\cdot 2^{k-2}},
+\qquad k \geqslant 4.
+\end{equation*}
+Iterating down to \(J_2 = 1\) (even~\(k\)) or \(J_3 = 3\) (odd~\(k\))
+and bounding the geometric series by
+\(\tfrac{1}{6}\sum_{j \geqslant 4}2^{-(j-2)} = \tfrac{1}{12}\), we get
+\(g(J_k) \leqslant G\) for all \(k \geqslant 2\), where
+\(G := \max(g(J_2), g(J_3)) + \tfrac{1}{12}\). That is,
+\begin{equation*}
+B_{J_k} - \tfrac{1}{2}J_k\lg J_k \leqslant a_{\max}J_k + G.
+\end{equation*}
+
+\emph{Conclusion.} Suppose \(a > a_{\max}\) and \(b\)
+satisfy~\eqref{ineq:McIlroy} for all~\(n\). Taking \(n = J_k\) yields
+\((a - a_{\max})J_k + b \leqslant G\), which fails for large~\(k\) since
+\(J_k \to \infty\). Hence \(a_{\max}\) is the greatest possible linear
+coefficient.
+
+Therefore, we have the bounds
+\begin{equation}
+\frac{1}{2}n\lg n - \left(\frac{1}{2}\lg\frac{4}{3}\right)n
++ \frac{1}{2}\lg\frac{4}{3}
+\leqslant B_{n} \leqslant \frac{1}{2}n\lg n.
+\label{ineq:bounds_Btms}
+\end{equation}
+The lower bound is an equality at \(n=1\), and its linear coefficient is optimal
+(asymptotically attained at the Jacobsthal numbers). The upper bound is clearly
+tight when \(n=2^p\) because of equation~\eqref{eq:best_power}. It is also very
+obvious now that we have \(B_{n} \sim \frac{1}{2}n\lg n\), but if we were only
+interested in this asymptotic result, Bush (1940) gave a very simple counting
+argument on the bits in \textsc{Figure}~\ref{fig:bits}. Delange (1975)
+investigated \(B_{n}\) by means of advanced real analysis and showed that
+\(B_{n} = \tfrac{1}{2}n\lg n + F_0(\lg n) \cdot n\), where \(F_0\)~is a
+continuous, nowhere differentiable function of period~\(1\), and whose Fourier
+series shows the mean value to be approximately \(-0.145599\).
+
+\end{document}

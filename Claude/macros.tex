@@ -19,3 +19,17 @@
 \newcommand\OB[2]{\OBest_{#2}^{\raisebox{-2.5pt}{$\scriptstyle #1$}}}
 \newcommand\OW[2]{\OWorst_{#2}^{\raisebox{-2.5pt}{$\scriptstyle #1$}}}
 \newcommand\OM[2]{\OMean_{#2}^{\raisebox{-2.5pt}{$\scriptstyle #1$}}}
+
+\newcommand\floor[1]{\lfloor{#1}\rfloor}
+\newcommand\ceiling[1]{\lceil{#1}\rceil}
+
+\newcommand\predName[1]{\textsf{#1}}
+\newcommand\pred[2]{\predName{#1}({#2})}
+
+\newcommand\fig{\textsc{figure}}
+
+% The TeXbook, Exercise 11.6, p. 311.
+%
+\def\myfrac#1/#2{\leavevmode\kern.1em
+\raise.5ex\hbox{\the\scriptfont0 #1}\kern-.1em
+/\kern-.15em\lower.25ex\hbox{\the\scriptfont0 #2}}
